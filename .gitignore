@@ -1,0 +1,24 @@
+# --- Node / dashboard ---
+node_modules/
+dist/
+.env
+.env.local
+.env.*.local
+*.tsbuildinfo
+.vercel/
+
+# --- Android / Gradle ---
+android/local.properties
+android/.gradle/
+android/**/build/
+android/captures/
+android/.cxx/
+android/*.hprof
+android/.idea/
+*.iml
+android/.kotlin/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
