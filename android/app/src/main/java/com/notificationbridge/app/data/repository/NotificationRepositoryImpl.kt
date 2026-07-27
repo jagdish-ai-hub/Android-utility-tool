@@ -88,6 +88,12 @@ class NotificationRepositoryImpl @Inject constructor(
             Log.w(TAG, "Upload failed, network error: ${e.message}")
             deviceIdentityDataStore.setLastUploadError("Network error")
             FlushResult.RetryNeeded
+        } catch (e: Exception) {
+            // Catches anything unexpected (e.g. a malformed response body failing Gson parsing)
+            // so it goes through the same retry/backoff bookkeeping instead of crashing the worker.
+            Log.e(TAG, "Upload failed unexpectedly: ${e.message}", e)
+            deviceIdentityDataStore.setLastUploadError("Unexpected error: ${e.message}")
+            FlushResult.RetryNeeded
         }
     }
 }

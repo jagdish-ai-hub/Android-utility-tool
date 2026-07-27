@@ -1,6 +1,7 @@
 package com.notificationbridge.app.data.datastore
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -28,6 +29,7 @@ class DeviceIdentityDataStore @Inject constructor(
         val NICKNAME_KEY = stringPreferencesKey("device_nickname_cache")
         val LAST_SYNC_MILLIS_KEY = longPreferencesKey("last_sync_time_millis")
         val LAST_UPLOAD_ERROR_KEY = stringPreferencesKey("last_upload_error")
+        val SETTINGS_DEFAULT_ENABLED_KEY = booleanPreferencesKey("settings_default_enabled")
     }
 
     /** Returns the device's persistent UUID, generating and storing it on first call. */
@@ -64,5 +66,14 @@ class DeviceIdentityDataStore @Inject constructor(
         context.dataStore.edit { prefs ->
             if (message != null) prefs[Keys.LAST_UPLOAD_ERROR_KEY] = message else prefs.remove(Keys.LAST_UPLOAD_ERROR_KEY)
         }
+    }
+
+    /** Persists the backend's `defaultEnabled` policy so it survives process restarts until the
+     *  next settings sync, instead of always falling back to a hardcoded default. */
+    suspend fun getSettingsDefaultEnabled(): Boolean =
+        context.dataStore.data.map { it[Keys.SETTINGS_DEFAULT_ENABLED_KEY] ?: true }.first()
+
+    suspend fun setSettingsDefaultEnabled(value: Boolean) {
+        context.dataStore.edit { prefs -> prefs[Keys.SETTINGS_DEFAULT_ENABLED_KEY] = value }
     }
 }
